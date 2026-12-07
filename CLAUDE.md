@@ -65,13 +65,13 @@ This is the target layout. Create a folder only when it gets its first real file
 - API: plural, kebab-case resource paths.
 
 ## Backend rules
-- Use the virtualenv at `backend/.venv`.
+- Use uv; it manages the virtualenv at `backend/.venv`.
 - Routes validate input and call services; services hold the logic.
 - Validate all external input with Pydantic.
 - Read configuration only through `app/config.py`.
 - Use `async` for I/O; never block the event loop.
 - Return clear errors; never leak stack traces or secrets.
-- Pin dependencies in `requirements.txt` (UTF-8).
+- Manage dependencies with uv: declare them in `backend/pyproject.toml` and lock them in `backend/uv.lock`. Add with `uv add` (`uv add --dev` for development tools), remove with `uv remove`, and commit both files together.
 - Change the schema only through migration files.
 
 ## Frontend rules
@@ -174,9 +174,9 @@ Permanent, project-wide rules. Each applies from the phase that introduces the f
 ## Commands
 ```
 # backend (from backend/, Windows)
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn app.main:app --reload
-.venv\Scripts\python -m pytest
+uv sync --locked
+uv run uvicorn app.main:app --reload
+uv run python -m pytest
 
 # frontend (from frontend/)
 npm install

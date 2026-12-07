@@ -6,17 +6,19 @@ An AI-powered platform that will help a user find suitable jobs, tailor applicat
 
 ## Requirements
 - Python 3.11+
+- [uv](https://docs.astral.sh/uv/)
 - Node.js and npm (checked with Node 24)
 
 Commands are for Windows PowerShell, starting from the project root. If your path contains spaces or `&`, quote it.
 
 ## Backend
 
+Run all backend commands from `backend\`. uv creates and manages `backend\.venv`, so no activation is needed.
+
 ```powershell
 cd backend
-python -m venv .venv                                  # first time only
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m uvicorn app.main:app --reload
+uv sync --locked
+uv run uvicorn app.main:app --reload
 ```
 
 The API runs at http://127.0.0.1:8000, with interactive docs at http://127.0.0.1:8000/docs.
@@ -24,7 +26,7 @@ The API runs at http://127.0.0.1:8000, with interactive docs at http://127.0.0.1
 Tests, from `backend\`:
 
 ```powershell
-.\.venv\Scripts\python -m pytest
+uv run python -m pytest
 ```
 
 ## Frontend

@@ -5,25 +5,26 @@ Phase 1 builds a runnable, testable skeleton for the frontend and backend, with 
 
 **Status: complete**, confirmed by the user.
 
-> Verified: backend tests, Uvicorn with `--reload` (`/`, `/health`, `/docs`, `/redoc`, `/openapi.json`), and `npm run lint`, `build`, `dev` and `start` (home page returned 200). Not run: creating the virtual environment, `pip install` and `npm install` on a fresh clone.
+> Verified: `uv sync --locked` into a newly created `backend/.venv` (Python 3.11.9), `uv run python -m pytest` (2 passed, no warnings), `uv run uvicorn app.main:app --reload` (`/`, `/health`, `/docs`, `/redoc`, `/openapi.json`), and `npm run lint`, `build`, `dev` and `start` (home page returned 200). Not run: setup on a fresh clone, including `npm install`.
 
 ## Technology stack
 
 | Area | Technology | Version found |
 |---|---|---|
 | Backend language | Python | 3.11.9 (`backend/.venv`) |
+| Package manager | uv | 0.13.13 |
 | Web framework | FastAPI | 0.165.2 |
 | Server | Uvicorn | 0.55.0 |
 | Settings | Pydantic Settings | 2.16.4 |
 | Tests | Pytest | 9.2.0 |
-| HTTP client | HTTPX | 0.29.0 |
+| HTTP client (tests) | HTTPX2 | 2.18.1 |
 | Frontend framework | Next.js (App Router) | 16.5.0 |
 | UI | React | 19.3.1 |
 | Language | TypeScript | ^5 |
 | Styling | Tailwind CSS | 4.3.3 |
 | Linting | ESLint | ^10 |
 
-Backend versions are the pins in `requirements.txt`; frontend versions are from `package.json`.
+Backend dependencies are managed by `uv` using `pyproject.toml` and locked in `uv.lock`; frontend versions are from `package.json`.
 
 ## Current folder structure
 Generated folders (`.git`, `.venv`, `node_modules`, caches) are omitted.
@@ -35,7 +36,9 @@ job-automation-platform/
 ├── CLAUDE.md
 ├── README.md
 ├── backend/
-│   ├── requirements.txt
+│   ├── .python-version
+│   ├── pyproject.toml
+│   ├── uv.lock
 │   ├── app/
 │   │   ├── __init__.py        (empty)
 │   │   ├── config.py
@@ -62,6 +65,8 @@ job-automation-platform/
         └── page.tsx
 ```
 
+A local, uncommitted `backend/requirements.backup.txt` from before the move to uv may also exist. Setup does not use it.
+
 ## Purpose of each file and folder
 
 | Path | Purpose |
@@ -72,7 +77,9 @@ job-automation-platform/
 | `CLAUDE.md` | Project-wide rules, architecture and roadmap |
 | `docs/phases/phase-1/` | Phase 1 rules and this guide |
 | `backend/` | Python API |
-| `backend/requirements.txt` | Pinned backend dependencies |
+| `backend/.python-version` | Makes uv use Python 3.11, even when a newer Python is installed |
+| `backend/pyproject.toml` | Declares backend runtime and development dependencies |
+| `backend/uv.lock` | Locks exact dependency versions for reproducible installs |
 | `backend/.venv/` | Local virtual environment (ignored by Git) |
 | `backend/app/` | Application package |
 | `backend/app/__init__.py` | Marks `app` as a package; empty, which is fine |
@@ -102,49 +109,29 @@ All commands are for Windows PowerShell. Start from the project root, keeping th
 Set-Location "F:\AI & ML\Gen AI\job-automation-platform"
 ```
 
-### Python virtual environment
-`backend\.venv` already exists. Create it only on a fresh clone:
-
-```powershell
-Set-Location backend
-python -m venv .venv
-```
-
-Activate it (from `backend\`):
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks the script, allow it for the current window only, then activate again:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-```
-
-Run `deactivate` to leave the environment. Activation is optional: you can call `.\.venv\Scripts\python` directly, as the commands below do.
-
 ### Install backend dependencies
-From `backend\`:
+Requires [uv](https://docs.astral.sh/uv/). From `backend\`:
 
 ```powershell
-.\.venv\Scripts\python -m pip install -r requirements.txt
+uv sync --locked
 ```
+
+This installs the runtime dependencies and the `dev` group into `backend\.venv`, using the versions in `uv.lock`. No activation is needed: `uv run` uses that environment.
 
 ### Run backend tests
 From `backend\`:
 
 ```powershell
-.\.venv\Scripts\python -m pytest
+uv run python -m pytest
 ```
 
-Expected: 2 passed, with one `StarletteDeprecationWarning` saying `TestClient` should use `httpx2` instead of `httpx`. Use `python -m pytest` as shown, so that `backend\` is on the import path.
+Expected: 2 passed, no warnings. Use `python -m pytest` as shown, so that `backend\` is on the import path.
 
 ### Start the FastAPI server
 From `backend\`:
 
 ```powershell
-.\.venv\Scripts\python -m uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
 
 The server listens on http://127.0.0.1:8000:
@@ -177,11 +164,11 @@ The repository is already initialized, with an `origin` remote.
 
 ```powershell
 git status
-git switch feat/phase-1-backend      # existing branch; work here, not on main
+git switch -c feat/<name>            # new branch; do not work on main
 git diff
 git add <files>
 git commit -m "docs: describe the change"
-git push -u origin feat/phase-1-backend
+git push -u origin feat/<name>
 ```
 
 ### Commit conventions
@@ -201,14 +188,14 @@ The path contains `AI & ML`. `&` is a special character in both PowerShell and `
 
 **An npm script fails with "Cannot find module" and a path cut off at the drive, such as `F:\next\dist\bin\next`.** npm runs scripts through `cmd.exe`, and the command shims in `node_modules\.bin` break on `&`. `lint` and `build` failed this way, so all four scripts in `package.json` (`dev`, `build`, `start`, `lint`) call their tool through `node`. Write new scripts the same way.
 
-The same applies to tools run with `npx`. Moving the project to a path without `&` also solves it; recreate `backend\.venv` after moving, because a virtual environment stores absolute paths.
+The same applies to tools run with `npx`. Moving the project to a path without `&` also solves it; recreate `backend\.venv` after moving with `uv sync --locked`, because a virtual environment stores absolute paths. Removing the old one needs approval first.
 
 ## Implementation status
 
 ### Completed
-- Git repository; work is on `feat/phase-1-backend`
+- Git repository; Phase 1 was built on `feat/phase-1-backend` and merged into `main`
 - Root `.gitignore`, `CLAUDE.md`, `README.md` and `.env.example`
-- Backend virtual environment and pinned `backend/requirements.txt`
+- Backend virtual environment, `backend/pyproject.toml` and `backend/uv.lock`
 - Settings, `GET /` and `GET /health`, with passing tests
 - Frontend scaffold from `create-next-app`; lint, build, dev and start work
 - Phase 1 documentation
