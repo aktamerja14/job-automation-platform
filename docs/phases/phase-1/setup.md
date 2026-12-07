@@ -3,9 +3,9 @@
 ## Overview
 Phase 1 builds a runnable, testable skeleton for the frontend and backend, with no business features. Rules and completion criteria are in `CLAUDE.md` in this folder.
 
-**Status: in progress.** The backend is implemented and verified; the frontend checks, root `README.md` and `.env.example` are still pending.
+**Status: all work done, awaiting user confirmation.** The phase marker stays on Phase 1 until then.
 
-> Verified: backend tests, a Uvicorn start (without `--reload`) with requests to `/` and `/health`, and that `.venv` matches `requirements.txt`. The install, virtual environment, Swagger and frontend instructions were not run.
+> Verified: backend tests, Uvicorn with `--reload` (`/`, `/health`, `/docs`, `/redoc`, `/openapi.json`), and `npm run lint`, `build`, `dev` and `start` (home page returned 200). Not run: creating the virtual environment, `pip install` and `npm install` on a fresh clone.
 
 ## Technology stack
 
@@ -30,8 +30,10 @@ Generated folders (`.git`, `.venv`, `node_modules`, caches) are omitted.
 
 ```
 job-automation-platform/
+├── .env.example
 ├── .gitignore
 ├── CLAUDE.md
+├── README.md
 ├── backend/
 │   ├── requirements.txt
 │   ├── app/
@@ -65,6 +67,8 @@ job-automation-platform/
 | Path | Purpose |
 |---|---|
 | `.gitignore` | Excludes Python caches, virtualenvs, `.env` files (not `.env.example`), Node and build output, logs, IDE and OS files |
+| `.env.example` | Placeholders for the optional settings the code reads |
+| `README.md` | What the project is and how to run it |
 | `CLAUDE.md` | Project-wide rules, architecture and roadmap |
 | `docs/phases/phase-1/` | Phase 1 rules and this guide |
 | `backend/` | Python API |
@@ -73,7 +77,7 @@ job-automation-platform/
 | `backend/app/` | Application package |
 | `backend/app/__init__.py` | Marks `app` as a package; empty, which is fine |
 | `backend/app/main.py` | Creates the FastAPI app with `GET /` and `GET /health` |
-| `backend/app/config.py` | Settings (Pydantic Settings): `app_name`, overridable with the `APP_NAME` environment variable |
+| `backend/app/config.py` | Settings (Pydantic Settings): `app_name`, overridable with the `APP_NAME` environment variable. No `.env` file is loaded |
 | `backend/tests/` | Backend tests |
 | `backend/tests/test_health.py` | Tests status and body of `/` and `/health` |
 | `frontend/` | Next.js app |
@@ -176,7 +180,7 @@ git status
 git switch feat/phase-1-backend      # existing branch; work here, not on main
 git diff
 git add <files>
-git commit -m "feat: add health endpoint"
+git commit -m "docs: describe the change"
 git push -u origin feat/phase-1-backend
 ```
 
@@ -195,36 +199,23 @@ The path contains `AI & ML`. `&` is a special character in both PowerShell and `
 & "F:\AI & ML\Gen AI\job-automation-platform\backend\.venv\Scripts\python.exe" --version
 ```
 
-**An npm script fails with "is not recognized" or "Cannot find module" and a path cut off at `F:\AI`.** npm runs scripts through `cmd.exe`, and the command shims in `node_modules\.bin` can break on `&`. The `dev` script already avoids this by calling Next.js through `node`. `build`, `start` and `lint` still use the shims, so they may fail. This has not been tested. To bypass the shims, run from `frontend\`:
+**An npm script fails with "Cannot find module" and a path cut off at the drive, such as `F:\next\dist\bin\next`.** npm runs scripts through `cmd.exe`, and the command shims in `node_modules\.bin` break on `&`. `lint` and `build` failed this way, so all four scripts in `package.json` (`dev`, `build`, `start`, `lint`) call their tool through `node`. Write new scripts the same way.
 
-```powershell
-node .\node_modules\next\dist\bin\next build
-node .\node_modules\next\dist\bin\next start
-node .\node_modules\eslint\bin\eslint.js
-```
-
-The same applies to other tools run with `npx`. Moving the project to a path without `&` also solves it; recreate `backend\.venv` after moving, because a virtual environment stores absolute paths.
+The same applies to tools run with `npx`. Moving the project to a path without `&` also solves it; recreate `backend\.venv` after moving, because a virtual environment stores absolute paths.
 
 ## Implementation status
 
 ### Completed
-- Git repository with an initial commit (`chore: initialize project structure`)
-- Root `.gitignore` and `CLAUDE.md`
-- Backend virtual environment with the main Phase 1 packages installed
-- Pinned `backend/requirements.txt`
-- Settings in `backend/app/config.py`
-- FastAPI app with `GET /` and `GET /health` in `backend/app/main.py`
-- Tests in `backend/tests/test_health.py`, passing
-- Uvicorn start and both endpoints checked
-- Frontend scaffold from `create-next-app`, with `node_modules` present
+- Git repository; work is on `feat/phase-1-backend`
+- Root `.gitignore`, `CLAUDE.md`, `README.md` and `.env.example`
+- Backend virtual environment and pinned `backend/requirements.txt`
+- Settings, `GET /` and `GET /health`, with passing tests
+- Frontend scaffold from `create-next-app`; lint, build, dev and start work
 - Phase 1 documentation
 
 ### Pending (Phase 1)
-- [ ] Root `.env.example`
-- [ ] Root `README.md`
-- [ ] Run the frontend dev server, lint and build
-- [ ] Apply the `node` workaround to `build`, `start` and `lint` if they fail
-- [ ] Commit outstanding changes (the backend work is on `feat/phase-1-backend`, uncommitted, along with `requirements.txt`, `CLAUDE.md` and `docs/`)
+- [ ] Commit `README.md`, `.env.example`, `frontend/package.json` and this guide
+- [ ] User confirms the phase is complete
 
 ### Planned (later phases, not started)
 Database and authentication, resume management, job discovery, matching, AI document generation, application automation, tracking dashboard, and release hardening. See the roadmap in the root `CLAUDE.md`.
