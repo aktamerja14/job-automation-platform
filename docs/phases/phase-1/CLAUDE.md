@@ -98,12 +98,12 @@ Do not create other folders from the root layout table until a later phase gives
 - Commit and push only when asked, on a branch rather than `main`.
 
 ## Completion criteria
-- [ ] Backend starts with Uvicorn.
-- [ ] `GET /` and `GET /health` match the endpoint contract.
-- [ ] Backend tests pass.
-- [ ] Frontend dev server starts.
-- [ ] Frontend lint and build pass.
-- [ ] Root `README.md` and `.env.example` exist.
-- [ ] No secrets or generated folders are tracked by Git.
-- [ ] `setup.md` matches the real state.
-- [ ] The user confirms the phase is complete. Only then move the phase marker in the root `CLAUDE.md`.
+- [x] Backend starts with Uvicorn.
+- [x] `GET /` and `GET /health` match the endpoint contract.
+- [x] Backend tests pass.
+- [x] Frontend dev server starts.
+- [x] Frontend lint and build pass.
+- [x] Root `README.md` and `.env.example` exist.
+- [x] No secrets or generated folders are tracked by Git.
+- [x] `setup.md` matches the real state.
+- [x] The user confirms the phase is complete. Only then move the phase marker in the root `CLAUDE.md`.

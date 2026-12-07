@@ -9,7 +9,7 @@ Objectives:
 - Keep the user in control of what is submitted.
 - Keep user data private and AI providers swappable.
 
-**Current state:** project skeleton only. Update this line and "Commands" as phases land.
+**Current state:** Phase 1 complete: FastAPI health endpoints and a starter Next.js frontend, no business features. Update this line and "Commands" as phases land.
 
 ## Tech stack
 | Area | Choice |
@@ -133,13 +133,13 @@ npm run build
 - Never delete existing code without approval.
 
 ## Development Roadmap
-**Current phase: Phase 1 (Foundation Setup).** Move this marker only when the user confirms a phase is complete.
+**Current phase: Phase 2 (Database & Authentication).** Move this marker only when the user confirms a phase is complete.
 
-Before working on Phase 1, read `docs/phases/phase-1/CLAUDE.md`.
+Phase 2 has no phase docs yet; confirm its scope with the user before writing code. Phase 1 docs are in `docs/phases/phase-1/`.
 
 The roadmap is flexible: if a technical decision requires reordering or rescoping, explain why and get approval before changing it. Testing, security and RLS rules apply in every phase, not only Phase 9.
 
-### Phase 1: Foundation Setup (current)
+### Phase 1: Foundation Setup (complete)
 **Objective:** a runnable, testable skeleton.
 **Depends on:** nothing.
 **Deliverables:**
@@ -150,7 +150,7 @@ The roadmap is flexible: if a technical decision requires reordering or rescopin
 - Environment configuration
 - Git setup
 
-### Phase 2: Database & Authentication
+### Phase 2: Database & Authentication (current)
 **Objective:** users can sign in and own their data.
 **Depends on:** Phase 1.
 **Deliverables:**

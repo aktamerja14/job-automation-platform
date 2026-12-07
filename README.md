@@ -2,7 +2,7 @@
 
 An AI-powered platform that will help a user find suitable jobs, tailor application material from their real profile and resume, and fill in applications with browser automation. The user stays in control of what is submitted.
 
-**Current state:** Phase 1 (foundation). There is a FastAPI backend with health endpoints and a starter Next.js frontend; none of the features above exist yet. See the roadmap in [CLAUDE.md](CLAUDE.md).
+**Current state:** Phase 1 (foundation) is complete. There is a FastAPI backend with health endpoints and a starter Next.js frontend; none of the features above exist yet. See the roadmap in [CLAUDE.md](CLAUDE.md).
 
 ## Requirements
 - Python 3.11+

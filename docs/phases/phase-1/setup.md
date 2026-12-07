@@ -3,7 +3,7 @@
 ## Overview
 Phase 1 builds a runnable, testable skeleton for the frontend and backend, with no business features. Rules and completion criteria are in `CLAUDE.md` in this folder.
 
-**Status: all work done, awaiting user confirmation.** The phase marker stays on Phase 1 until then.
+**Status: complete**, confirmed by the user.
 
 > Verified: backend tests, Uvicorn with `--reload` (`/`, `/health`, `/docs`, `/redoc`, `/openapi.json`), and `npm run lint`, `build`, `dev` and `start` (home page returned 200). Not run: creating the virtual environment, `pip install` and `npm install` on a fresh clone.
 
@@ -212,10 +212,6 @@ The same applies to tools run with `npx`. Moving the project to a path without `
 - Settings, `GET /` and `GET /health`, with passing tests
 - Frontend scaffold from `create-next-app`; lint, build, dev and start work
 - Phase 1 documentation
-
-### Pending (Phase 1)
-- [ ] Commit `README.md`, `.env.example`, `frontend/package.json` and this guide
-- [ ] User confirms the phase is complete
 
 ### Planned (later phases, not started)
 Database and authentication, resume management, job discovery, matching, AI document generation, application automation, tracking dashboard, and release hardening. See the roadmap in the root `CLAUDE.md`.
